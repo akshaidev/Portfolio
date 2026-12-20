@@ -11,7 +11,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import type { ProjectItem } from '../data/portfolio';
 import { projectMomentum, rubberband, SHEET_SPRING, TACTILE_SPRING } from '../lib/motion';
-import { ProjectSigil } from './SpiritMotifs';
+import { GithubIcon, ProjectSigil } from './SpiritMotifs';
 
 interface ProjectSheetProps {
   project: ProjectItem | null;
@@ -387,6 +387,7 @@ export function ProjectSheet({
                         rel="noopener noreferrer"
                         className="btn-primary"
                       >
+                        <GithubIcon size={15} />
                         View on GitHub
                         <ArrowUpRight size={15} strokeWidth={1.8} />
                       </a>
@@ -399,6 +400,7 @@ export function ProjectSheet({
                         rel="noopener noreferrer"
                         className="btn-ghost"
                       >
+                        <GithubIcon size={15} />
                         View on GitHub
                         <ArrowUpRight size={15} strokeWidth={1.75} />
                       </a>
@@ -430,6 +432,7 @@ export function ProjectSheet({
                     rel="noopener noreferrer"
                     className="btn-primary"
                   >
+                    <GithubIcon size={15} />
                     View on GitHub
                     <ArrowUpRight size={15} strokeWidth={1.8} />
                   </a>

@@ -11,9 +11,11 @@ import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
 import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
+import { CursorAura } from './components/CursorAura';
 import { Navbar } from './components/Navbar';
 import { ProjectSheet } from './components/ProjectSheet';
-import { SpiritCrest, SpiritRule } from './components/SpiritMotifs';
+import { SpiritCompanion } from './components/SpiritCompanion';
+import { GithubIcon, SpiritCrest, SpiritRule } from './components/SpiritMotifs';
 import { SpiritMotes } from './components/SpiritMotes';
 import { StackSection } from './components/StackSection';
 import { WorksSection } from './components/WorksSection';
@@ -33,7 +35,18 @@ export function App() {
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1120px)').matches : true
+  );
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1120px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   // Subtle 3D hero pointer depth parallax
   const pointerX = useMotionValue(0);
@@ -42,8 +55,6 @@ export function App() {
   const smoothY = useSpring(pointerY, { stiffness: 120, damping: 24, mass: 0.6 });
   const plateX = useTransform(smoothX, [-1, 1], [-18, 18]);
   const plateY = useTransform(smoothY, [-1, 1], [-10, 10]);
-  const copyX = useTransform(smoothX, [-1, 1], [6, -6]);
-  const copyY = useTransform(smoothY, [-1, 1], [4, -4]);
 
   const handleHeroPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLElement>) => {
@@ -124,6 +135,8 @@ export function App() {
         Skip to content
       </a>
 
+      <CursorAura />
+
       <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
       {/* Background stage gently pushes back when a modal chronicle sheet opens */}
@@ -170,76 +183,88 @@ export function App() {
               <SpiritMotes theme={theme} />
             </motion.div>
 
-            <div className="shell">
-              <motion.div
-                className="hero-inner"
-                style={reducedMotion ? undefined : { x: copyX, y: copyY }}
-              >
-                <motion.div
-                  className="hero-eyebrow"
-                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...FLUID_SPRING, delay: 0.04 }}
-                >
-                  <SpiritCrest size={13} />
-                  <span>Bengaluru, India</span>
-                </motion.div>
-
-                <motion.h1
-                  className="hero-title"
-                  initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...FLUID_SPRING, delay: 0.1 }}
-                >
-                  {PROFILE.name}
-                </motion.h1>
-
-                <motion.p
-                  className="hero-role"
-                  initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...FLUID_SPRING, delay: 0.16 }}
-                >
-                  {PROFILE.role}, {PROFILE.institution}
-                </motion.p>
-
-                <motion.p
-                  className="hero-bio"
-                  initial={reducedMotion ? false : { opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...FLUID_SPRING, delay: 0.22 }}
-                >
-                  {PROFILE.heroBio}
-                </motion.p>
-
-                <motion.div
-                  className="hero-actions"
-                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...FLUID_SPRING, delay: 0.28 }}
-                >
-                  <a href="#works" className="btn-primary">
-                    Selected Works
-                    <ArrowDown size={15} strokeWidth={1.8} />
-                  </a>
-                  <a
-                    href={PROFILE.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-ghost"
+            <div className="shell hero-shell">
+              <div className="hero-grid">
+                <div className="hero-inner">
+                  <motion.div
+                    className="hero-eyebrow"
+                    initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...FLUID_SPRING, delay: 0.04 }}
                   >
-                    GitHub
-                    <ArrowUpRight size={15} strokeWidth={1.75} />
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    className="btn-inline"
+                    <SpiritCrest size={13} />
+                    <span>Bengaluru, India</span>
+                  </motion.div>
+
+                  <motion.h1
+                    className="hero-title"
+                    initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...FLUID_SPRING, delay: 0.1 }}
                   >
-                    {copied ? 'Email copied' : PROFILE.email}
-                  </button>
-                </motion.div>
-              </motion.div>
+                    {PROFILE.name}
+                    <span className="hero-pronoun"> (MALE)</span>
+                  </motion.h1>
+
+                  <motion.p
+                    className="hero-role"
+                    initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...FLUID_SPRING, delay: 0.16 }}
+                  >
+                    {PROFILE.role}, {PROFILE.institution}
+                  </motion.p>
+
+                  <motion.p
+                    className="hero-bio"
+                    initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...FLUID_SPRING, delay: 0.22 }}
+                  >
+                    {PROFILE.heroBio}
+                  </motion.p>
+
+                  <motion.div
+                    className="hero-actions"
+                    initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ ...FLUID_SPRING, delay: 0.28 }}
+                  >
+                    <a href="#works" className="btn-primary">
+                      Selected Works
+                      <ArrowDown size={15} strokeWidth={1.8} />
+                    </a>
+                    <a
+                      href={PROFILE.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-ghost"
+                    >
+                      <GithubIcon size={15} />
+                      GitHub
+                      <ArrowUpRight size={15} strokeWidth={1.75} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="btn-inline"
+                    >
+                      {copied ? 'Email copied' : PROFILE.email}
+                    </button>
+                  </motion.div>
+                </div>
+
+                {!isDesktop && (
+                  <motion.div
+                    className="hero-spirit-col"
+                    initial={reducedMotion ? false : { opacity: 0, y: 20, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ ...FLUID_SPRING, duration: 0.75, delay: 0.12 }}
+                  >
+                    <SpiritCompanion theme={theme} mode="hero" />
+                  </motion.div>
+                )}
+              </div>
             </div>
           </section>
 
@@ -253,6 +278,15 @@ export function App() {
 
         <ContactSection copied={copied} onCopyEmail={handleCopyEmail} />
       </motion.div>
+
+      {/* Desktop scroll-traveling spirit companion along the dedicated right corridor */}
+      {isDesktop && (
+        <SpiritCompanion
+          theme={theme}
+          mode="scroll-rail"
+          sheetOpen={Boolean(selectedProject)}
+        />
+      )}
 
       <ProjectSheet
         project={selectedProject}

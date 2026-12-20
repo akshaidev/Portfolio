@@ -2,6 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import { FLUID_SPRING } from '../lib/motion';
+import { GithubIcon } from './SpiritMotifs';
 
 interface ContactSectionProps {
   copied: boolean;
@@ -67,6 +68,7 @@ export function ContactSection({ copied, onCopyEmail }: ContactSectionProps) {
               rel="noopener noreferrer"
               className="btn-inline"
             >
+              <GithubIcon size={15} />
               {PROFILE.githubHandle}
               <ArrowUpRight size={15} strokeWidth={1.75} />
             </a>
