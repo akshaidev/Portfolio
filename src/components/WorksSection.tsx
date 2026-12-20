@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import {
@@ -16,6 +16,7 @@ interface WorksSectionProps {
 export function WorksSection({ onSelectProject }: WorksSectionProps) {
   const [filter, setFilter] = useState<ProjectCategory>('all');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const reduced = useReducedMotion();
 
   const visibleProjects =
     filter === 'all'
@@ -68,21 +69,23 @@ export function WorksSection({ onSelectProject }: WorksSectionProps) {
         </div>
 
         <div
-          className="ledger-list"
+          className="ledger-list perspective-stage"
           onMouseLeave={() => setHoveredId(null)}
           role="list"
           aria-label="Projects"
         >
           <AnimatePresence initial={false} mode="popLayout">
-            {visibleProjects.map((project) => (
+            {visibleProjects.map((project, idx) => (
               <motion.div
                 key={project.id}
                 layout
                 role="listitem"
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={reduced ? false : { opacity: 0, y: 18, rotateX: 6 }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
                 exit={{ opacity: 0, y: -8 }}
-                transition={TACTILE_SPRING}
+                transition={{ ...TACTILE_SPRING, delay: Math.min(idx * 0.04, 0.16) }}
+                style={{ transformOrigin: 'center bottom' }}
                 className="ledger-row-wrap"
                 onMouseEnter={() => setHoveredId(project.id)}
               >

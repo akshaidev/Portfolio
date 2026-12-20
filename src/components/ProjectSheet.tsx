@@ -3,6 +3,9 @@ import {
   animate,
   motion,
   useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
 } from 'framer-motion';
 import { ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
@@ -39,6 +42,33 @@ export function ProjectSheet({
   const prevIndexRef = useRef<number>(currentIndex);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const reducedMotion = useReducedMotion();
+
+  // Subtle 3D tilt for the floating project sigil medallion
+  const sigilRawX = useMotionValue(0);
+  const sigilRawY = useMotionValue(0);
+  const sigilRotateY = useSpring(useTransform(sigilRawX, [-0.5, 0.5], [-12, 12]), {
+    stiffness: 200,
+    damping: 24,
+  });
+  const sigilRotateX = useSpring(useTransform(sigilRawY, [-0.5, 0.5], [10, -10]), {
+    stiffness: 200,
+    damping: 24,
+  });
+  const glintX = useTransform(sigilRawX, [-0.5, 0.5], ['24%', '76%']);
+  const glintY = useTransform(sigilRawY, [-0.5, 0.5], ['20%', '80%']);
+
+  const handleSigilMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    sigilRawX.set((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5);
+    sigilRawY.set((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5);
+  };
+
+  const handleSigilLeave = () => {
+    sigilRawX.set(0);
+    sigilRawY.set(0);
+  };
 
   const dragX = useMotionValue(0);
   const dragY = useMotionValue(0);
@@ -263,8 +293,28 @@ export function ProjectSheet({
                   exit={{ opacity: 0, x: direction * -18 }}
                   transition={TACTILE_SPRING}
                 >
-                  <div className="sheet-sigil-stage">
-                    <ProjectSigil kind={project.sigil} />
+                  <div
+                    className="sheet-sigil-stage"
+                    onPointerMove={handleSigilMove}
+                    onPointerLeave={handleSigilLeave}
+                  >
+                    <motion.div
+                      className="sheet-sigil-tilt"
+                      style={
+                        reducedMotion
+                          ? undefined
+                          : { rotateX: sigilRotateX, rotateY: sigilRotateY }
+                      }
+                    >
+                      <motion.div
+                        className="sheet-sigil-glint"
+                        style={{ left: glintX, top: glintY }}
+                        aria-hidden="true"
+                      />
+                      <div className="sheet-sigil-float">
+                        <ProjectSigil kind={project.sigil} />
+                      </div>
+                    </motion.div>
                   </div>
 
                   <div className="sheet-meta-line">

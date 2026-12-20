@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import type { ProjectItem } from '../data/portfolio';
 
 export function SpiritCrest({ size = 18 }: { size?: number }) {
@@ -21,6 +22,7 @@ export function SpiritCrest({ size = 18 }: { size?: number }) {
 }
 
 export function SpiritRule() {
+  const reduced = useReducedMotion();
   return (
     <div className="shell">
       <div className="spirit-rule" aria-hidden="true">
@@ -34,67 +36,28 @@ export function SpiritRule() {
               <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <path
+          <motion.path
             d="M0 14C180 14 280 8 420 14C500 17.5 524 14 540 14C556 14 580 10.5 660 14C800 20 900 14 1080 14"
             stroke="url(#spirit-rule-grad)"
             strokeWidth="1"
+            initial={reduced ? false : { pathLength: 0, opacity: 0.2 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.8 }}
+            transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
           />
-          <path
+          <motion.path
             d="M540 8.5L542.1 12.1L545.5 14L542.1 15.9L540 19.5L537.9 15.9L534.5 14L537.9 12.1L540 8.5Z"
             fill="currentColor"
             fillOpacity="0.7"
+            style={{ transformOrigin: '540px 14px' }}
+            initial={reduced ? false : { scale: 0, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.8 }}
+            transition={{ duration: 0.45, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
           />
         </svg>
       </div>
     </div>
-  );
-}
-
-export function SpiritAstrolabe() {
-  return (
-    <svg viewBox="0 0 200 200" fill="none" width="100%" height="100%" aria-hidden="true">
-      <circle cx="100" cy="100" r="88" stroke="currentColor" strokeOpacity="0.22" strokeWidth="0.8" />
-      <circle
-        cx="100"
-        cy="100"
-        r="74"
-        stroke="currentColor"
-        strokeOpacity="0.32"
-        strokeWidth="0.75"
-        strokeDasharray="2 7"
-      />
-      <ellipse
-        cx="100"
-        cy="100"
-        rx="88"
-        ry="34"
-        stroke="currentColor"
-        strokeOpacity="0.28"
-        strokeWidth="0.8"
-        transform="rotate(-24 100 100)"
-      />
-      <ellipse
-        cx="100"
-        cy="100"
-        rx="88"
-        ry="34"
-        stroke="currentColor"
-        strokeOpacity="0.2"
-        strokeWidth="0.8"
-        transform="rotate(36 100 100)"
-      />
-      <circle cx="100" cy="100" r="24" stroke="currentColor" strokeOpacity="0.45" strokeWidth="0.9" />
-      <path
-        d="M100 72L104 96L128 100L104 104L100 128L96 104L72 100L96 96L100 72Z"
-        stroke="currentColor"
-        strokeOpacity="0.65"
-        strokeWidth="0.85"
-        strokeLinejoin="round"
-      />
-      <circle cx="100" cy="12" r="2" fill="currentColor" fillOpacity="0.65" />
-      <circle cx="174" cy="100" r="1.5" fill="currentColor" fillOpacity="0.45" />
-      <circle cx="100" cy="100" r="2.2" fill="currentColor" />
-    </svg>
   );
 }
 

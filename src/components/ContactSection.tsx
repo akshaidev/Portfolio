@@ -1,5 +1,7 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
+import { FLUID_SPRING } from '../lib/motion';
 
 interface ContactSectionProps {
   copied: boolean;
@@ -7,10 +9,19 @@ interface ContactSectionProps {
 }
 
 export function ContactSection({ copied, onCopyEmail }: ContactSectionProps) {
+  const reduced = useReducedMotion();
+
   return (
     <footer id="contact" className="contact-section" aria-labelledby="contact-heading">
-      <div className="shell">
-        <div className="contact-card">
+      <div className="shell perspective-stage">
+        <motion.div
+          className="contact-card"
+          initial={reduced ? false : { opacity: 0, y: 20, rotateX: 5 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={FLUID_SPRING}
+          style={{ transformOrigin: 'center bottom' }}
+        >
           <div className="section-kicker">
             <span>IV</span>
             <span aria-hidden="true">·</span>
@@ -60,7 +71,7 @@ export function ContactSection({ copied, onCopyEmail }: ContactSectionProps) {
               <ArrowUpRight size={15} strokeWidth={1.75} />
             </a>
           </div>
-        </div>
+        </motion.div>
 
         <div className="footer">
           <div className="footer-left">

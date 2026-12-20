@@ -1,11 +1,20 @@
+import { motion, useReducedMotion } from 'framer-motion';
 import { SKILL_GROUPS } from '../data/portfolio';
+import { FLUID_SPRING } from '../lib/motion';
 
 export function StackSection() {
+  const reduced = useReducedMotion();
+
   return (
     <section id="stack" className="section" aria-labelledby="stack-heading">
       <div className="shell">
         <div className="section-header">
-          <div>
+          <motion.div
+            initial={reduced ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={FLUID_SPRING}
+          >
             <div className="section-kicker">
               <span>III</span>
               <span aria-hidden="true">·</span>
@@ -14,12 +23,20 @@ export function StackSection() {
             <h2 id="stack-heading" className="section-title">
               Skills &amp; Technologies
             </h2>
-          </div>
+          </motion.div>
         </div>
 
-        <div className="stack-list">
-          {SKILL_GROUPS.map((group) => (
-            <div key={group.id} className="stack-row">
+        <div className="stack-list perspective-stage">
+          {SKILL_GROUPS.map((group, idx) => (
+            <motion.div
+              key={group.id}
+              className="stack-row"
+              initial={reduced ? false : { opacity: 0, y: 16, rotateX: 5 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ ...FLUID_SPRING, delay: Math.min(idx * 0.05, 0.2) }}
+              style={{ transformOrigin: 'center bottom' }}
+            >
               <span className="stack-numeral">{group.numeral}</span>
               <div>
                 <div className="stack-label">{group.label}</div>
@@ -32,7 +49,7 @@ export function StackSection() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>

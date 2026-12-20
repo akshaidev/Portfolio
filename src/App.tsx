@@ -2,10 +2,13 @@ import {
   AnimatePresence,
   motion,
   MotionConfig,
+  useMotionValue,
   useReducedMotion,
+  useSpring,
+  useTransform,
 } from 'framer-motion';
 import { ArrowDown, ArrowUpRight, Check } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { Navbar } from './components/Navbar';
@@ -31,6 +34,33 @@ export function App() {
   const [copied, setCopied] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
+
+  // Subtle 3D hero pointer depth parallax
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const smoothX = useSpring(pointerX, { stiffness: 120, damping: 24, mass: 0.6 });
+  const smoothY = useSpring(pointerY, { stiffness: 120, damping: 24, mass: 0.6 });
+  const plateX = useTransform(smoothX, [-1, 1], [-18, 18]);
+  const plateY = useTransform(smoothY, [-1, 1], [-10, 10]);
+  const copyX = useTransform(smoothX, [-1, 1], [6, -6]);
+  const copyY = useTransform(smoothY, [-1, 1], [4, -4]);
+
+  const handleHeroPointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLElement>) => {
+      if (reducedMotion || e.pointerType !== 'mouse') return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
+      const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
+      pointerX.set(nx);
+      pointerY.set(ny);
+    },
+    [pointerX, pointerY, reducedMotion]
+  );
+
+  const handleHeroPointerLeave = useCallback(() => {
+    pointerX.set(0);
+    pointerY.set(0);
+  }, [pointerX, pointerY]);
 
   const selectedIndex = selectedProjectId
     ? PROJECTS.findIndex((p) => p.id === selectedProjectId)
@@ -109,8 +139,18 @@ export function App() {
       >
         <main id="main-content">
           {/* Hero */}
-          <section id="top" className="hero" aria-label="Introduction">
-            <div className="hero-backdrop" aria-hidden="true">
+          <section
+            id="top"
+            className="hero"
+            aria-label="Introduction"
+            onPointerMove={handleHeroPointerMove}
+            onPointerLeave={handleHeroPointerLeave}
+          >
+            <motion.div
+              className="hero-backdrop"
+              aria-hidden="true"
+              style={reducedMotion ? undefined : { x: plateX, y: plateY, scale: 1.03 }}
+            >
               <div className="hero-aura" />
               <img
                 src="/hero-moonlit.jpg"
@@ -128,10 +168,13 @@ export function App() {
               />
               <div className="hero-vignette" />
               <SpiritMotes theme={theme} />
-            </div>
+            </motion.div>
 
             <div className="shell">
-              <div className="hero-inner">
+              <motion.div
+                className="hero-inner"
+                style={reducedMotion ? undefined : { x: copyX, y: copyY }}
+              >
                 <motion.div
                   className="hero-eyebrow"
                   initial={reducedMotion ? false : { opacity: 0, y: 12 }}
@@ -196,14 +239,14 @@ export function App() {
                     {copied ? 'Email copied' : PROFILE.email}
                   </button>
                 </motion.div>
-              </div>
+              </motion.div>
             </div>
           </section>
 
           <SpiritRule />
           <WorksSection onSelectProject={handleSelectProject} />
           <SpiritRule />
-          <AboutSection />
+          <AboutSection theme={theme} />
           <SpiritRule />
           <StackSection />
         </main>
